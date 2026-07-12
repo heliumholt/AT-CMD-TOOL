@@ -4,7 +4,9 @@
  *   TX = GPIO47, RX = GPIO48, 115200 8N1, UART_NUM_1.
  *
  * Responsibilities:
- *   - Send AT commands (button A -> "AT+COPS?", button B -> "ATI").
+ *   - Send AT commands from the UI buttons:
+ *       Check -> "AT+COPS?",  Set -> "AT+COPS=1,2,\"45204\",7",  Time -> "AT+CCLK?"
+ *     (see display_manager.c).
  *   - Receive the module's multi-line responses and pack each complete
  *     response into a single MSG_RX message.
  *   - Hand TX/RX messages to the UI via a FreeRTOS queue.

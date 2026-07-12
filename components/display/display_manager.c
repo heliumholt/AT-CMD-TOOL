@@ -155,14 +155,14 @@ static void btn_b_cb(lv_event_t *e)
 {
     (void)e;
     BTN_GUARD(s_last_b_ms);
-    at_uart_send("AT+COPS=4,2,\"45204\",7\r\n");             /* B -> manual PLMN select */
+    at_uart_send("AT+COPS=1,2,\"45204\",7\r\n");             /* B -> manual PLMN select */
 }
 
 static void btn_c_cb(lv_event_t *e)
 {
     (void)e;
     BTN_GUARD(s_last_c_ms);
-    at_uart_send("AT+CCLK?\r\n");                                 /* C -> module info */
+    at_uart_send("AT+CCLK?\r\n");                                 /* C -> query network clock */
 }
 
 static void btn_d_cb(lv_event_t *e)

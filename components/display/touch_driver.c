@@ -88,14 +88,17 @@ esp_err_t touch_driver_init(
         vTaskDelay(pdMS_TO_TICKS(50));
     }
 
-    /* Configure INT pin (optional, for interrupt-based touch detection) */
+    /* Configure INT pin as a plain input. Touch points are polled from the
+     * LVGL tick (see touch_read_cb in display_manager.c), so no GPIO ISR is
+     * installed. GPIO_INTR_DISABLE avoids the "ISR service not installed"
+     * warning that GPIO_INTR_NEGEDGE would otherwise log on every boot. */
     if (int_pin < GPIO_NUM_MAX) {
         gpio_config_t int_conf = {
             .pin_bit_mask = (1ULL << int_pin),
             .mode         = GPIO_MODE_INPUT,
             .pull_up_en   = GPIO_PULLUP_ENABLE,
             .pull_down_en = GPIO_PULLDOWN_DISABLE,
-            .intr_type    = GPIO_INTR_NEGEDGE,  /* Touch active on falling edge */
+            .intr_type    = GPIO_INTR_DISABLE,
         };
         gpio_config(&int_conf);
     }
@@ -126,6 +129,10 @@ esp_err_t touch_driver_read_point(uint16_t *x_out, uint16_t *y_out)
         ESP_LOGD(TAG, "I2C read failed: %d", ret);
         return ret;
     }
+
+    /* TD_STATUS: only the low nibble is valid (0-2 touch points). Mask off the
+     * reserved upper bits so a stray high nibble can't read as ">2". */
+    touch_count &= 0x0F;
 
     /* No touch detected */
     if (touch_count == 0 || touch_count > 2) {
